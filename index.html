@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Codebeautify.org Text to HTML Converter</title>
+	</head>
+	<body>
+		<p>
+			<!DOCTYPE html>
+			<html lang="ru">
+				<head>
+					<meta charset="UTF-8">
+						<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+							<title>DEVO Music Pro</title>
+							<script src="https://cdn.tailwindcss.com"></script>
+							<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+								<style> 
+        :root { 
+            --bg: #030303; 
+            --accent: #ff2d55; 
+            --nav-bottom: 35px;  
+            --mini-player-bottom: 125px; 
+        } 
+ 
+        * { 
+            -webkit-tap-highlight-color: transparent; 
+            user-select: none; 
+            box-sizing: border-box; 
+            font-family: 'Inter', sans-serif; 
+        } 
+ 
+        body { 
+            background-color: var(--bg); 
+            color: white; 
+            overflow: hidden; 
+            width: 100vw; 
+            height: 100vh; 
+            position: fixed; 
+        } 
+ 
+        /* --- ЖИВОЙ ФОН --- */ 
+        .bg-layer { 
+            position: fixed; 
+            inset: -20%; 
+            z-index: 0; 
+            background-size: cover; 
+            background-position: center; 
+            filter: blur(90px) brightness(0.5); 
+            transition: opacity 1.2s ease-in-out; 
+            background-color: #111; 
+            animation: breathe 15s ease-in-out infinite alternate;  
+        } 
+ 
+        .gradient-overlay { 
+            position: fixed; 
+            inset: 0; 
+            z-index: 1; 
+            background: linear-gradient(45deg, rgba(255,45,85,0.1), rgba(0,0,0,0), rgba(50,50,255,0.1)); 
+            background-size: 200% 200%; 
+            mix-blend-mode: overlay; 
+            animation: gradientMove 10s ease infinite; 
+            pointer-events: none; 
+        } 
+ 
+        @keyframes breathe { 
+            0% { transform: scale(1) rotate(0deg); } 
+            50% { transform: scale(1.1) rotate(1deg); } 
+            100% { transform: scale(1) rotate(-1deg); } 
+        } 
+ 
+        @keyframes gradientMove { 
+            0% { background-position: 0% 50%; } 
+            50% { background-position: 100% 50%; } 
+            100% { background-position: 0% 50%; } 
+        } 
+ 
+        #bg-primary { opacity: 1; } 
+        #bg-secondary { opacity: 0; } 
+ 
+        .app-container { 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            position: relative; 
+            z-index: 10; 
+        } 
+ 
+        .screen { 
+            flex: 1; 
+            overflow-y: auto; 
+            padding-bottom: 280px;  
+            display: none; 
+            -webkit-overflow-scrolling: touch; 
+        } 
+ 
+        .screen.active {  
+            display: block;  
+            animation: fadeIn 0.4s cubic-bezier(0.23, 1, 0.32, 1); 
+        } 
+ 
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        } 
+ 
+        .glass { 
+            background: rgba(255, 255, 255, 0.08); 
+            backdrop-filter: blur(30px); 
+            -webkit-backdrop-filter: blur(30px); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+        } 
+ 
+        .track-card.active-track { 
+            background: linear-gradient(90deg, rgba(255, 45, 85, 0.2) 0%, rgba(255, 45, 85, 0.05) 100%) !important; 
+            border-radius: 24px !important; 
+            border: 1px solid rgba(255, 45, 85, 0.5) !important; 
+            position: relative; 
+            overflow: hidden; 
+        } 
+         
+        .track-card.active-track h4 { color: #ff2d55 !important; } 
+ 
+        .track-card.active-track img { 
+            box-shadow: 0 0 15px rgba(255, 45, 85, 0.4); 
+            border: 1px solid rgba(255, 45, 85, 0.3); 
+        } 
+ 
+        .trending-item.active-track img { 
+            border: 3px solid #ff2d55; 
+            box-shadow: 0 0 25px rgba(255, 45, 85, 0.6); 
+            transform: scale(1.05); 
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        } 
+ 
+        .logo-text {  
+            font-weight: 900;  
+            letter-spacing: -0.02em;  
+            text-transform: uppercase; 
+            font-size: 1.85rem; 
+        } 
+ 
+        .bottom-nav { 
+            position: fixed; 
+            bottom: var(--nav-bottom); 
+            left: 20px; 
+            right: 20px; 
+            border-radius: 35px; 
+            z-index: 60; 
+            height: 70px; 
+        } 
+ 
+        #mini-player { 
+            position: fixed; 
+            bottom: var(--mini-player-bottom); 
+            left: 20px; 
+            right: 20px; 
+            z-index: 55; 
+            overflow: hidden; 
+            transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.3s ease; 
+            cursor: pointer; 
+            touch-action: pan-x;  
+            height: 70px; 
+        } 
+ 
+        #m-progress-bar { 
+            position: absolute; 
+            bottom: 0; 
+            left: 0; 
+            height: 3px; 
+            background: white; 
+            width: 0%; 
+            transition: width 0.1s linear; 
+        } 
+ 
+        #full-player { 
+            background: rgba(0, 0, 0, 0.65); 
+            backdrop-filter: blur(40px); 
+            -webkit-backdrop-filter: blur(40px); 
+            z-index: 100; 
+            position: fixed; 
+            top: 100vh; 
+            left: 0; 
+            right: 0; 
+            bottom: 0; 
+            width: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            transition: top 0.45s cubic-bezier(0.19, 1, 0.22, 1), transform 0.1s ease-out; 
+            touch-action: none;  
+        } 
+ 
+        #full-player.open { 
+            top: 0; 
+        } 
+ 
+        .trending-item {  
+            flex-shrink: 0;  
+            width: 190px; 
+            transition: transform 0.2s ease; 
+        } 
+ 
+        .truncate-custom { 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+            display: block; 
+        } 
+ 
+        #toast { 
+            position: fixed; 
+            top: 50px; 
+            left: 50%; 
+            transform: translateX(-50%) translateY(-150px); 
+            transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1); 
+            z-index: 200; 
+        } 
+        #toast.show { transform: translateX(-50%) translateY(0); } 
+ 
+        .spinner { 
+            border: 3px solid rgba(255,255,255,0.1); 
+            border-left-color: #fff; 
+            border-radius: 50%; 
+            width: 24px; 
+            height: 24px; 
+            animation: spin 1s linear infinite; 
+        } 
+        @keyframes spin { 100% { transform: rotate(360deg); } } 
+ 
+        .swipe-handle { 
+            width: 40px; 
+            height: 5px; 
+            background: rgba(255,255,255,0.2); 
+            border-radius: 10px; 
+            margin: 12px auto 0; 
+        } 
+    </style>
+							</head>
+							<body>
+								<div id="bg-primary" class="bg-layer"></div>
+								<div id="bg-secondary" class="bg-layer"></div>
+								<div class="gradient-overlay"></div>
+								<div id="toast" class="glass px-8 py-3 rounded-full text-[10px] font-black uppercase tracking-[0.2em]">Скопировано</div>
+								<div id="auth-overlay" class="fixed inset-0 bg-black z-[1000] flex flex-col items-center justify-center p-8 text-center">
+									<div class="flex items-center gap-4 mb-12">
+										<h1 class="logo-text">DEVO</h1>
+										<svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 24 24">
+											<path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+										</svg>
+									</div>
+									<div id="auth-initial" class="w-full max-w-xs space-y-4">
+										<button onclick="showRegister()" class="w-full bg-white text-black font-black py-5 rounded-3xl uppercase tracking-widest text-xs">Новый аккаунт</button>
+										<button onclick="showLogin()" class="w-full glass text-white font-black py-5 rounded-3xl uppercase tracking-widest text-xs">Войти по ключу</button>
+									</div>
+									<div id="auth-register" class="w-full max-w-xs hidden space-y-6">
+										<p class="text-[10px] opacity-40 uppercase tracking-widest leading-relaxed">Ваш уникальный ключ. Сохраните его для входа на других устройствах.</p>
+										<div onclick="copyID('reg-id-display')" class="glass p-6 rounded-3xl break-all font-mono text-sm cursor-pointer active:scale-95 transition" id="reg-id-display">Генерация...</div>
+										<button onclick="completeAuth()" class="w-full bg-white text-black font-black py-5 rounded-3xl uppercase tracking-widest text-xs">Я сохранил, войти</button>
+									</div>
+									<div id="auth-login" class="w-full max-w-xs hidden space-y-4">
+										<input id="login-id-input" type="text" placeholder="Вставьте ваш ID ключ" class="w-full glass p-5 rounded-3xl outline-none text-center font-mono text-sm">
+											<button onclick="performLogin()" class="w-full bg-white text-black font-black py-5 rounded-3xl uppercase tracking-widest text-xs">Загрузить профиль</button>
+											<button onclick="showInitial()" class="w-full text-[10px] opacity-30 uppercase font-bold py-2">Назад</button>
+										</div>
+									</div>
+									<div class="app-container">
+										<section id="screen-home" class="screen active">
+											<header class="flex justify-between items-center pt-16 px-6 mb-12">
+												<div class="flex items-center gap-3">
+													<span class="logo-text">DEVO</span>
+													<svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
+														<path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+													</svg>
+												</div>
+												<div onclick="copyMyID()" class="glass px-5 py-2.5 rounded-full text-[10px] font-mono opacity-60 max-w-[130px] truncate" id="user-id-display">ID: ...</div>
+											</header>
+											<div class="mb-14">
+												<h3 class="text-[10px] uppercase tracking-[0.5em] font-black mb-6 px-6 opacity-20">Топ тренды</h3>
+												<div id="trending-list" class="flex gap-5 overflow-x-auto px-6 scrollbar-hide py-4"></div>
+											</div>
+											<div class="px-6">
+												<h3 class="text-[10px] uppercase tracking-[0.5em] font-black mb-6 opacity-20">Для тебя</h3>
+												<div id="recommend-list" class="space-y-4"></div>
+											</div>
+										</section>
+										<section id="screen-search" class="screen p-6">
+											<h3 class="text-3xl font-black mb-8 pt-14">Поиск 
+												<span class="text-xs opacity-30 ml-2 align-middle font-normal">YouTube</span>
+											</h3>
+											<div class="relative mb-6">
+												<input id="search-input" type="text" placeholder="Поиск в YouTube Music" class="w-full glass rounded-3xl py-5 px-7 outline-none border-none text-sm">
+												</div>
+												<div id="search-history-box" class="mb-8 hidden">
+													<p class="text-[9px] uppercase font-black opacity-30 mb-4 tracking-widest">Недавние</p>
+													<div id="search-history" class="flex flex-wrap gap-2"></div>
+												</div>
+												<div id="search-results" class="space-y-4"></div>
+												<div id="search-loader" class="hidden flex justify-center py-10">
+													<div class="spinner"></div>
+												</div>
+											</section>
+											<section id="screen-library" class="screen p-6">
+												<div class="flex justify-between items-end mb-8 pt-14">
+													<h3 class="text-3xl font-black">Твое</h3>
+													<button onclick="logout()" class="text-[10px] font-black uppercase opacity-20">Выход</button>
+												</div>
+												<div id="favorites-list" class="space-y-4"></div>
+											</section>
+											<div id="mini-player" class="glass rounded-[32px] p-2 flex items-center gap-3 hidden" onclick="openFullPlayer()">
+												<img id="m-img" src="" class="w-12 h-12 rounded-2xl object-cover pointer-events-none bg-zinc-800">
+													<div class="flex-1 min-w-0 pointer-events-none">
+														<h4 id="m-title" class="text-xs font-bold truncate">...</h4>
+														<p id="m-artist" class="text-[9px] opacity-40 uppercase font-black tracking-widest truncate">...</p>
+													</div>
+													<div class="flex items-center gap-1" onclick="event.stopPropagation()">
+														<button onclick="toggleFavorite(event)" id="m-fav" class="w-10 h-10 flex items-center justify-center rounded-full active:scale-90 transition">
+															<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+																<path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+															</svg>
+														</button>
+														<div id="m-play-btn" class="w-11 h-11 relative flex items-center justify-center">
+															<div id="m-spinner" class="spinner absolute hidden"></div>
+															<button onclick="togglePlay(event)" class="w-11 h-11 flex items-center justify-center bg-white text-black rounded-full active:scale-90 transition shadow-lg relative z-10">
+																<svg id="m-icon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+																	<path d="M8 5v14l11-7z"/>
+																</svg>
+															</button>
+														</div>
+													</div>
+													<div id="m-progress-bar"></div>
+												</div>
+												<div id="full-player" class="flex flex-col h-full">
+													<div class="swipe-handle shrink-0"></div>
+													<div class="flex justify-between items-center px-8 pt-6 pb-4 shrink-0">
+														<button onclick="closeFullPlayer()" class="w-12 h-12 glass rounded-2xl flex items-center justify-center active:scale-90 transition transform rotate-90">
+															<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+																<path d="M9 5l7 7-7 7"/>
+															</svg>
+														</button>
+														<h3 class="text-[10px] font-black uppercase tracking-[0.3em] opacity-30">Сейчас играет</h3>
+														<button id="f-fav" onclick="toggleFavorite(event)" class="w-12 h-12 glass rounded-2xl flex items-center justify-center active:scale-90 transition">
+															<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+																<path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+															</svg>
+														</button>
+													</div>
+													<div class="flex-1 flex flex-col justify-between items-center px-8 pb-16 pt-2 overflow-hidden">
+														<div class="flex-1 w-full flex items-center justify-center min-h-0 py-4 pointer-events-none">
+															<img id="f-img" src="" class="w-auto h-auto max-w-full max-h-full aspect-square rounded-[32px] shadow-[0_20px_60px_rgba(0,0,0,0.6)] object-cover bg-zinc-800 transition-transform duration-500">
+															</div>
+															<div class="w-full shrink-0 flex flex-col gap-8 mt-4">
+																<div class="text-center w-full px-4">
+																	<h2 id="f-title" class="text-2xl font-black mb-2 line-clamp-1">...</h2>
+																	<p id="f-artist" class="opacity-40 font-black uppercase tracking-[0.4em] text-[11px] line-clamp-1">...</p>
+																</div>
+																<div class="w-full px-2">
+																	<div class="h-1.5 bg-white/10 rounded-full w-full mb-3 relative cursor-pointer group" id="progress-container" onclick="seek(event)">
+																		<div id="f-progress" class="h-full bg-white rounded-full w-0 relative">
+																			<div class="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition"></div>
+																		</div>
+																	</div>
+																	<div class="flex justify-between text-[10px] font-black opacity-30 uppercase tracking-[0.2em]">
+																		<span id="f-current">0:00</span>
+																		<span id="f-duration">0:00</span>
+																	</div>
+																</div>
+																<div class="flex items-center justify-around w-full px-4">
+																	<button onclick="prevTrack()" class="p-4 active:opacity-50">
+																		<svg class="w-9 h-9" fill="currentColor" viewBox="0 0 24 24">
+																			<path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+																		</svg>
+																	</button>
+																	<div class="relative w-20 h-20 flex items-center justify-center">
+																		<div id="f-spinner" class="spinner absolute w-12 h-12 border-4 hidden"></div>
+																		<button onclick="togglePlay()" class="w-20 h-20 bg-white text-black rounded-full flex items-center justify-center shadow-2xl active:scale-90 transition relative z-10">
+																			<svg id="f-icon" class="w-10 h-10" fill="currentColor" viewBox="0 0 24 24">
+																				<path d="M8 5v14l11-7z"/>
+																			</svg>
+																		</button>
+																	</div>
+																	<button onclick="nextTrack()" class="p-4 active:opacity-50">
+																		<svg class="w-9 h-9" fill="currentColor" viewBox="0 0 24 24">
+																			<path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+																		</svg>
+																	</button>
+																</div>
+															</div>
+														</div>
+													</div>
+													<nav class="bottom-nav glass flex justify-around items-center px-4">
+														<button onclick="switchScreen('home')" id="nav-home" class="nav-btn active opacity-30 [&.active]:opacity-100 flex flex-col items-center gap-1">
+															<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+																<path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+															</svg>
+															<span class="text-[8px] font-black uppercase tracking-tighter">Главная</span>
+														</button>
+														<button onclick="switchScreen('search')" id="nav-search" class="nav-btn opacity-30 [&.active]:opacity-100 flex flex-col items-center gap-1">
+															<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+																<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+															</svg>
+															<span class="text-[8px] font-black uppercase tracking-tighter">Поиск</span>
+														</button>
+														<button onclick="switchScreen('library')" id="nav-library" class="nav-btn opacity-30 [&.active]:opacity-100 flex flex-col items-center gap-1">
+															<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+																<path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+															</svg>
+															<span class="text-[8px] font-black uppercase tracking-tighter">Твое</span>
+														</button>
+													</nav>
+												</div>
+												<script type="module"> 
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js"; 
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js"; 
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js"; 
+ 
+        // КОНФИГУРАЦИЯ FIREBASE ИЗ ВАШЕГО ЗАПРОСА 
+        const firebaseConfig = { 
+          apiKey: "AIzaSyAbCEUOCG7HUcoJOavZdcHoQkVYxnOX_ro", 
+          authDomain: "devo-music-b2feb.firebaseapp.com", 
+          projectId: "devo-music-b2feb", 
+          storageBucket: "devo-music-b2feb.firebasestorage.app", 
+          messagingSenderId: "29652439944", 
+          appId: "1:29652439944:web:c84f3abbda2ca4f86de03d", 
+          measurementId: "G-XYLVH6MX99" 
+        }; 
+ 
+        const app = initializeApp(firebaseConfig); 
+        const auth = getAuth(app); 
+        const db = getFirestore(app); 
+        const appIdPrefix = 'devo-app-v1'; 
+ 
+        let currentUserId = localStorage.getItem('devo_saved_id');  
+        let favorites = []; 
+        let history = JSON.parse(localStorage.getItem('devo_search_history') || '[]'); 
+        let currentQueue = []; 
+        let currentIndex = -1; 
+        const audio = new Audio(); 
+        let activeBgLayer = 1; 
+        let isLoading = false; 
+        let unsubscribeFavs = null; 
+ 
+        const PIPED_API = "https://pipedapi.kavin.rocks";  
+ 
+        // --- ЛОГИКА СВАЙПОВ --- 
+        const miniPlayer = document.getElementById('mini-player'); 
+        const fullPlayer = document.getElementById('full-player'); 
+         
+        let touchStart = { x: 0, y: 0 }; 
+        let isSwipingFullPlayer = false; 
+ 
+        miniPlayer.addEventListener('touchstart', (e) => { 
+            touchStart.x = e.touches[0].clientX; 
+        }, { passive: true }); 
+ 
+        miniPlayer.addEventListener('touchend', (e) => { 
+            const diffX = touchStart.x - e.changedTouches[0].clientX; 
+            if (Math.abs(diffX) > 50) { 
+                if (diffX > 0) nextTrack(); 
+                else prevTrack(); 
+            } 
+        }, { passive: true }); 
+ 
+        fullPlayer.addEventListener('touchstart', (e) => { 
+            if (e.target.closest('button') || e.target.id === 'progress-container') return; 
+            touchStart.y = e.touches[0].clientY; 
+            isSwipingFullPlayer = true; 
+            fullPlayer.style.transition = 'none'; 
+        }, { passive: true }); 
+ 
+        fullPlayer.addEventListener('touchmove', (e) => { 
+            if (!isSwipingFullPlayer) return; 
+            const diffY = e.touches[0].clientY - touchStart.y; 
+            if (diffY > 0) fullPlayer.style.transform = `translateY(${diffY}px)`; 
+        }, { passive: false }); 
+ 
+        fullPlayer.addEventListener('touchend', (e) => { 
+            if (!isSwipingFullPlayer) return; 
+            isSwipingFullPlayer = false; 
+            const diffY = e.changedTouches[0].clientY - touchStart.y; 
+            fullPlayer.style.transition = 'top 0.45s cubic-bezier(0.19, 1, 0.22, 1), transform 0.3s ease-out'; 
+            if (diffY > 120) { 
+                closeFullPlayer(); 
+                setTimeout(() => fullPlayer.style.transform = 'translateY(0)', 450); 
+            } else { 
+                fullPlayer.style.transform = 'translateY(0)'; 
+            } 
+        }, { passive: true }); 
+         
+        // --- AUTH LOGIC --- 
+        window.showInitial = () => { 
+            document.getElementById('auth-initial').classList.remove('hidden'); 
+            document.getElementById('auth-register').classList.add('hidden'); 
+            document.getElementById('auth-login').classList.add('hidden'); 
+        }; 
+ 
+        window.showRegister = () => { 
+            document.getElementById('auth-initial').classList.add('hidden'); 
+            document.getElementById('auth-register').classList.remove('hidden'); 
+            if (auth.currentUser) setupNewUser(auth.currentUser.uid); 
+            else signInAnonymously(auth).then(cred => setupNewUser(cred.user.uid)); 
+        }; 
+ 
+        function setupNewUser(uid) { 
+            currentUserId = uid; 
+            document.getElementById('reg-id-display').innerText = uid; 
+            localStorage.setItem('devo_saved_id', uid); 
+        } 
+ 
+        window.showLogin = () => { 
+            document.getElementById('auth-initial').classList.add('hidden'); 
+            document.getElementById('auth-login').classList.remove('hidden'); 
+        }; 
+ 
+        window.performLogin = async () => { 
+            const inputId = document.getElementById('login-id-input').value.trim(); 
+            if (inputId && inputId.length > 5) { 
+                currentUserId = inputId; 
+                localStorage.setItem('devo_saved_id', inputId); 
+                initializeUserData(); 
+                hideAuthOverlay(); 
+                showToast("Профиль загружен"); 
+            } else showToast("Неверный формат ID"); 
+        }; 
+ 
+        window.completeAuth = () => { 
+            if (currentUserId) { 
+                localStorage.setItem('devo_saved_id', currentUserId); 
+                initializeUserData(); 
+                hideAuthOverlay(); 
+            } 
+        }; 
+ 
+        function hideAuthOverlay() { 
+            const overlay = document.getElementById('auth-overlay'); 
+            overlay.style.opacity = '0'; 
+            setTimeout(() => overlay.style.display = 'none', 600); 
+        } 
+ 
+        window.logout = () => {  
+            auth.signOut();  
+            localStorage.removeItem('devo_saved_id');  
+            location.reload();  
+        }; 
+ 
+        onAuthStateChanged(auth, (u) => { 
+            if (u) { 
+                if (!currentUserId) currentUserId = localStorage.getItem('devo_saved_id') || u.uid; 
+                if (localStorage.getItem('devo_saved_id')) { 
+                    hideAuthOverlay(); 
+                    initializeUserData(); 
+                } 
+            } else if (!localStorage.getItem('devo_saved_id')) { 
+                document.getElementById('auth-overlay').style.display = 'flex'; 
+                document.getElementById('auth-overlay').style.opacity = '1'; 
+            } 
+        }); 
+ 
+        function initializeUserData() { 
+            if (!currentUserId) return; 
+            document.getElementById('user-id-display').innerText = `ID: ${currentUserId}`; 
+            if (unsubscribeFavs) unsubscribeFavs(); 
+            unsubscribeFavs = onSnapshot(doc(db, 'users', currentUserId), (snap) => { 
+                favorites = snap.exists() ? (snap.data().favorites || []) : []; 
+                renderFavorites(); 
+                updateUI(); 
+            }); 
+            loadTrending(); 
+            loadRecommendations(); 
+            renderHistory(); 
+        } 
+ 
+        // --- MEDIA LOGIC --- 
+        window.fetchDeezer = (url, callback) => { 
+            const cb = 'dz_' + Math.random().toString(36).slice(2, 10); 
+            window[cb] = (d) => { callback(d); delete window[cb]; document.getElementById(cb)?.remove(); }; 
+            const s = document.createElement('script'); 
+            s.id = cb; 
+            s.src = `${url}${url.includes('?') ? '&' : '?'}output=jsonp&callback=${cb}`; 
+            document.body.appendChild(s); 
+        }; 
+ 
+        async function searchPiped(query) { 
+            try { 
+                const res = await fetch(`${PIPED_API}/search?q=${encodeURIComponent(query)}&filter=music_songs`); 
+                const data = await res.json(); 
+                return data.items.map(item => ({ 
+                    id: item.url.split('v=')[1], 
+                    title: item.title, 
+                    artist: { name: item.uploaderName.replace(' - Topic', '') },  
+                    album: { cover_medium: item.thumbnail, cover_xl: item.thumbnail }, 
+                    source: 'youtube',  
+                    duration: item.duration 
+                })); 
+            } catch (e) { return []; } 
+        } 
+ 
+        async function getPipedStream(videoId) { 
+            try { 
+                const res = await fetch(`${PIPED_API}/streams/${videoId}`); 
+                const data = await res.json(); 
+                const audioStream = data.audioStreams.find(s => s.mimeType.includes('audio/mp4')) || data.audioStreams[0]; 
+                return audioStream ? audioStream.url : null; 
+            } catch (e) { return null; } 
+        } 
+ 
+        function loadTrending() { 
+            fetchDeezer('https://api.deezer.com/chart/0/tracks?limit=10', (data) => { 
+                window.trendingTracks = data.data.map(t => ({...t, source: 'deezer'})); 
+                document.getElementById('trending-list').innerHTML = window.trendingTracks.map((t, i) => ` 
+                    
+													<div class="trending-item active:scale-95 transition" data-id="${t.id}" onclick="playFromList('trending', ${i})">
+														<img src="${t.album.cover_medium}" class="w-full aspect-square rounded-[42px] mb-4 shadow-2xl object-cover transition-all">
+															<div class="px-2">
+																<span class="text-[13px] font-bold truncate-custom">${t.title}</span>
+																<span class="text-[10px] opacity-30 uppercase font-black truncate-custom">${t.artist.name}</span>
+															</div>
+														</div> 
+                `).join(''); 
+                updateUI(); 
+            }); 
+        } 
+ 
+        function loadRecommendations() { 
+            fetchDeezer('https://api.deezer.com/search?q=top+hits&limit=25', (data) => { 
+                window.recommendTracks = data.data.map(t => ({...t, source: 'deezer'})); 
+                renderTracks('recommend-list', window.recommendTracks, 'recommend'); 
+                updateUI(); 
+            }); 
+        } 
+ 
+        function renderTracks(containerId, tracks, type) { 
+            const container = document.getElementById(containerId); 
+            container.innerHTML = tracks.map((t, i) => ` 
+                
+														<div class="p-4 flex items-center gap-5 track-card active:scale-95 transition" data-id="${t.id}" onclick="playFromList('${type}', ${i})">
+															<img src="${t.album.cover_medium || t.album.cover_small}" class="w-14 h-14 rounded-2xl object-cover bg-zinc-800">
+																<div class="flex-1 min-w-0">
+																	<h4 class="text-sm font-bold truncate-custom">${t.title}</h4>
+																	<div class="flex items-center gap-2"> 
+                            ${t.source === 'youtube' ? '
+																		<span class="text-[8px] bg-red-600 px-1.5 rounded text-white font-bold">YT</span>' : ''} 
+                            
+																		<p class="text-[10px] opacity-30 uppercase font-black truncate-custom">${t.artist.name}</p>
+																	</div>
+																</div>
+															</div> 
+            `).join(''); 
+        } 
+ 
+        window.playFromList = (type, idx) => { 
+            if (type === 'trending') currentQueue = window.trendingTracks; 
+            else if (type === 'recommend') currentQueue = window.recommendTracks; 
+            else if (type === 'search') currentQueue = window.searchTracks; 
+            else if (type === 'fav') currentQueue = favorites; 
+            currentIndex = idx; 
+            loadTrack(currentQueue[currentIndex]); 
+        }; 
+ 
+        async function loadTrack(track) { 
+            setLoading(true); 
+            document.getElementById('mini-player').classList.remove('hidden', 'opacity-0'); 
+            updateUI();  
+             
+            const l1 = document.getElementById('bg-primary'); 
+            const l2 = document.getElementById('bg-secondary'); 
+            const bgUrl = track.album.cover_xl || track.album.cover_medium; 
+ 
+            if (activeBgLayer === 1) { 
+                l2.style.backgroundImage = `url('${bgUrl}')`; 
+                l2.style.opacity = '1'; l1.style.opacity = '0'; 
+                activeBgLayer = 2; 
+            } else { 
+                l1.style.backgroundImage = `url('${bgUrl}')`; 
+                l1.style.opacity = '1'; l2.style.opacity = '0'; 
+                activeBgLayer = 1; 
+            } 
+ 
+            let streamUrl = track.source === 'youtube' ? await getPipedStream(track.id) : track.preview; 
+            if (streamUrl) { 
+                audio.src = streamUrl; 
+                try { await audio.play(); } catch (err) { showToast("Ошибка воспроизведения"); } 
+            } else showToast("Аудио недоступно"); 
+            setLoading(false); 
+        } 
+ 
+        function setLoading(loading) { 
+            isLoading = loading; 
+            const [mS, fS, mI, fI] = ['m-spinner', 'f-spinner', 'm-icon', 'f-icon'].map(id => document.getElementById(id)); 
+            if (loading) { 
+                [mS, fS].forEach(s => s.classList.remove('hidden')); 
+                [mI, fI].forEach(i => i.style.opacity = '0'); 
+            } else { 
+                [mS, fS].forEach(s => s.classList.add('hidden')); 
+                [mI, fI].forEach(i => i.style.opacity = '1'); 
+                updatePlayIcons(audio.paused); 
+            } 
+        } 
+ 
+        window.togglePlay = (e) => {  
+            e?.stopPropagation();  
+            if (isLoading) return; 
+            audio.paused ? audio.play() : audio.pause();  
+        }; 
+ 
+        function updatePlayIcons(paused) { 
+            const path = paused ? '
+															<path d="M8 5v14l11-7z"/>' : '
+															<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'; 
+            document.getElementById('m-icon').innerHTML = path; 
+            document.getElementById('f-icon').innerHTML = path; 
+        } 
+ 
+        audio.onplay = () => updatePlayIcons(false); 
+        audio.onpause = () => updatePlayIcons(true); 
+        audio.onended = () => nextTrack(); 
+        window.nextTrack = () => currentIndex < currentQueue.length - 1 && loadTrack(currentQueue[++currentIndex]); 
+        window.prevTrack = () => currentIndex > 0 && loadTrack(currentQueue[--currentIndex]); 
+ 
+        function updateUI() { 
+            if (currentIndex === -1) return; 
+            const t = currentQueue[currentIndex]; 
+            const isFav = favorites.some(f => f.id === t.id); 
+            ['m-title', 'f-title'].forEach(id => document.getElementById(id).innerText = t.title); 
+            ['m-artist', 'f-artist'].forEach(id => document.getElementById(id).innerText = t.artist.name); 
+            document.getElementById('m-img').src = t.album.cover_medium; 
+            document.getElementById('f-img').src = t.album.cover_xl || t.album.cover_medium; 
+            [document.getElementById('f-fav'), document.getElementById('m-fav')].forEach(btn => { 
+                if (!btn) return; 
+                const svg = btn.querySelector('svg'); 
+                svg.style.fill = isFav ? '#ff2d55' : 'none'; 
+                svg.style.stroke = isFav ? '#ff2d55' : 'currentColor'; 
+            }); 
+            document.querySelectorAll('.track-card, .trending-item').forEach(c => c.classList.toggle('active-track', c.dataset.id == t.id)); 
+        } 
+ 
+        window.seek = (e) => { 
+            if (!audio.duration) return; 
+            const rect = e.currentTarget.getBoundingClientRect(); 
+            audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration; 
+        }; 
+ 
+        function updateProgress() { 
+            if (audio.duration) { 
+                const pct = (audio.currentTime / audio.duration) * 100; 
+                document.getElementById('m-progress-bar').style.width = pct + '%'; 
+                document.getElementById('f-progress').style.width = pct + '%'; 
+                document.getElementById('f-current').innerText = formatTime(audio.currentTime); 
+                document.getElementById('f-duration').innerText = formatTime(audio.duration); 
+            } 
+            requestAnimationFrame(updateProgress); 
+        } 
+        requestAnimationFrame(updateProgress); 
+ 
+        function formatTime(s) { 
+            const m = Math.floor(s/60); const sec = Math.floor(s%60); 
+            return `${m}:${sec < 10 ? '0' : ''}${sec}`; 
+        } 
+ 
+        function renderHistory() { 
+            const box = document.getElementById('search-history-box'); 
+            if (history.length === 0) { box.classList.add('hidden'); return; } 
+            box.classList.remove('hidden'); 
+            document.getElementById('search-history').innerHTML = history.slice(0, 5).map(h => `
+															<div class="history-tag glass px-4 py-2 rounded-full text-[10px] font-bold uppercase cursor-pointer" onclick="searchFor('${h}')">${h}</div>`).join(''); 
+        } 
+ 
+        window.searchFor = (query) => { document.getElementById('search-input').value = query; triggerSearch(query); }; 
+        async function triggerSearch(q) { 
+            if (q.length < 2) return; 
+            if (!history.includes(q)) { 
+                history.unshift(q); history = history.slice(0, 10); 
+                localStorage.setItem('devo_search_history', JSON.stringify(history)); 
+                renderHistory(); 
+            } 
+            document.getElementById('search-results').innerHTML = ''; 
+            document.getElementById('search-loader').classList.remove('hidden'); 
+            window.searchTracks = await searchPiped(q); 
+            document.getElementById('search-loader').classList.add('hidden'); 
+            if (window.searchTracks.length === 0) document.getElementById('search-results').innerHTML = '
+															<div class="text-center opacity-30 mt-10">Ничего не найдено</div>'; 
+            else renderTracks('search-results', window.searchTracks, 'search'); 
+        } 
+        document.getElementById('search-input').onkeydown = (e) => e.key === 'Enter' && triggerSearch(e.target.value); 
+ 
+        window.openFullPlayer = () => { 
+            document.getElementById('full-player').classList.add('open'); 
+            document.getElementById('mini-player').classList.add('opacity-0'); 
+            setTimeout(() => document.getElementById('mini-player').classList.add('hidden'), 300); 
+        }; 
+        window.closeFullPlayer = () => { 
+            document.getElementById('full-player').classList.remove('open'); 
+            document.getElementById('mini-player').classList.remove('hidden'); 
+            setTimeout(() => document.getElementById('mini-player').classList.remove('opacity-0'), 10); 
+        }; 
+ 
+        window.copyID = (elId) => copyToClipboard(document.getElementById(elId).innerText); 
+        window.copyMyID = () => currentUserId && copyToClipboard(currentUserId); 
+        function copyToClipboard(text) { 
+            const el = document.createElement('textarea'); el.value = text; 
+            document.body.appendChild(el); el.select(); document.execCommand('copy'); 
+            document.body.removeChild(el); showToast("ID Скопирован"); 
+        } 
+ 
+        function showToast(msg) { 
+            const t = document.getElementById('toast'); 
+            t.innerText = msg; t.classList.add('show'); 
+            setTimeout(() => t.classList.remove('show'), 2000); 
+        } 
+ 
+        window.switchScreen = (id) => { 
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); 
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); 
+            document.getElementById(`screen-${id}`).classList.add('active'); 
+            document.getElementById(`nav-${id}`).classList.add('active'); 
+        }; 
+ 
+        window.toggleFavorite = async (e) => { 
+            e.stopPropagation(); 
+            if (!currentUserId) return showToast("Сначала войдите"); 
+            if (currentIndex === -1) return; 
+            const t = currentQueue[currentIndex]; 
+            const exists = favorites.find(f => f.id === t.id); 
+            const updated = exists ? favorites.filter(f => f.id !== t.id) : [...favorites, t]; 
+            await setDoc(doc(db, 'users', currentUserId), { favorites: updated }, { merge: true }); 
+            showToast(exists ? "Удалено" : "Добавлено"); 
+        }; 
+ 
+        window.renderFavorites = () => { 
+            const list = document.getElementById('favorites-list'); 
+            if (favorites.length === 0) list.innerHTML = '
+															<div class="opacity-10 py-32 text-center text-[11px] font-black uppercase tracking-widest">Тут пока пусто</div>'; 
+            else renderTracks('favorites-list', favorites, 'fav'); 
+        }; 
+    
+														</script>
+													</body>
+												</html>
+											</p>
+										</body>
+									</html>
